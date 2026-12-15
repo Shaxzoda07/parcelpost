@@ -447,9 +447,18 @@ async def create_name(update, context):
 
 
 async def create_phone(update, context):
-    context.user_data["order"]["phone"] = update.message.text.strip()
+    message = update.effective_message
 
-    await update.message.reply_text(
+    if message is None or not message.text:
+        if message:
+            await message.reply_text(
+                "Iltimos, telefon raqamingizni matn ko‘rinishida yuboring."
+            )
+        return CREATE_PHONE
+
+    context.user_data["order"]["phone"] = message.text.strip()
+
+    await message.reply_text(
         "Yetkazib berish manzilini kiriting:"
     )
 
@@ -457,9 +466,18 @@ async def create_phone(update, context):
 
 
 async def create_address(update, context):
-    context.user_data["order"]["address"] = update.message.text.strip()
+    message = update.effective_message
 
-    await update.message.reply_text(
+    if message is None or not message.text:
+        if message:
+            await message.reply_text(
+                "Iltimos, manzilni matn ko‘rinishida yuboring."
+            )
+        return CREATE_ADDRESS
+
+    context.user_data["order"]["address"] = message.text.strip()
+
+    await message.reply_text(
         "Posilka haqida qisqacha ma'lumot yozing:"
     )
 
@@ -467,8 +485,17 @@ async def create_address(update, context):
 
 
 async def create_description(update, context):
+    message = update.effective_message
+
+    if message is None or not message.text:
+        if message:
+            await message.reply_text(
+                "Iltimos, posilka haqida matn yuboring."
+            )
+        return CREATE_DESCRIPTION
+
     data = context.user_data.pop("order", {})
-    data["description"] = update.message.text.strip()
+    data["description"] = message.text.strip()
 
     parcel = await create_parcel(
         update.effective_user.id,
@@ -478,11 +505,11 @@ async def create_description(update, context):
         data["description"],
     )
 
-    await update.message.reply_text(
-        f"✅ Buyurtmangiz yaratildi!\n\n"
-        f"📦 Trek-kod: {parcel.tracking_code}\n"
-        f"📍 Manzil: {parcel.destination}\n"
-        f"Holati: {parcel.get_status_display()}\n\n"
+    await message.reply_text(
+        f"✅ Buyurtmangiz yaratildi!\\n\\n"
+        f"📦 Trek-kod: {parcel.tracking_code}\\n"
+        f"📍 Manzil: {parcel.destination}\\n"
+        f"Holati: {parcel.get_status_display()}\\n\\n"
         "Admin va kuryerlar buyurtmangizni ko'rishadi.",
         reply_markup=MENU,
     )
